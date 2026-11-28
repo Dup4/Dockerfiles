@@ -45,6 +45,8 @@ jobs:
           img_tag: ${{ github.event.inputs.img_tag }}
         with:
           push: true
+          # Aliyun ACR rejects the OCI attestation manifest buildx adds by default
+          provenance: false
           context: ./openresty
           file: ./openresty/Dockerfile
           platforms: linux/amd64
