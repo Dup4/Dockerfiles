@@ -9,10 +9,10 @@ TOP_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
 cd "${TOP_DIR}"
 
 # Default versions (can be overridden via environment variables)
-OPENRESTY_VERSION="${OPENRESTY_VERSION:-1.27.1.2}"
+OPENRESTY_VERSION="${OPENRESTY_VERSION:-1.31.9.1}"
 NGINX_RTMP_MODULE_VERSION="${NGINX_RTMP_MODULE_VERSION:-v1.2.2}"
-NGINX_VOD_MODULE_VERSION="${NGINX_VOD_MODULE_VERSION:-1.33}"
-NGINX_VTS_VERSION="${NGINX_VTS_VERSION:-v0.2.5}"
+NGINX_VOD_MODULE_VERSION="${NGINX_VOD_MODULE_VERSION:-v1.11.2}"
+NGINX_VTS_VERSION="${NGINX_VTS_VERSION:-v0.2.7}"
 NGX_GEOIP2_VERSION="${NGX_GEOIP2_VERSION:-3.4}"
 
 MODULES_DIR="${TOP_DIR}/modules"
@@ -29,7 +29,7 @@ git clone --depth 1 --branch "${NGINX_RTMP_MODULE_VERSION}" \
 # 2. nginx-vod-module - VOD support (HLS/DASH)
 echo "Downloading nginx-vod-module ${NGINX_VOD_MODULE_VERSION}..."
 git clone --depth 1 --branch "${NGINX_VOD_MODULE_VERSION}" \
-    https://github.com/kaltura/nginx-vod-module.git
+    https://github.com/dio-az/nginx-vod-module.git
 
 # 3. nginx-module-vts - Virtual host traffic status
 echo "Downloading nginx-module-vts v${NGINX_VTS_VERSION}..."
