@@ -9,9 +9,9 @@ on:
         required: false
         default: "main"
       img_tag:
-        description: "Image Tag"
+        description: "Optional image tag override (defaults to YYYYMMDD-<devdocs commit>)"
         required: false
-        default: "latest"
+        default: ""
 
 jobs:
   build:
@@ -56,18 +56,38 @@ jobs:
           username: ${{ secrets.ALIYUN_REGISTRY_USERNAME }}
           password: ${{ secrets.ALIYUN_REGISTRY_TOKEN }}
 
+      - name: Resolve DevDocs commit and image tag
+        id: devdocs
+        env:
+          DEVDOCS_REF: ${{ github.event.inputs.devdocs_ref }}
+          IMG_TAG: ${{ github.event.inputs.img_tag }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ref="${DEVDOCS_REF:-main}"
+          sha=$(curl -fsSL \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github.sha" \
+            "https://api.github.com/repos/freeCodeCamp/devdocs/commits/${ref}")
+          tag="${IMG_TAG:-$(date -u +%Y%m%d)-${sha:0:7}}"
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "DevDocs ref ${ref} -> ${sha}, image tag ${tag}"
+
       - name: Build and push
         uses: docker/build-push-action@v6
         env:
           image_name: devdocs
-          tag: ${{ github.event.inputs.img_tag }}
+          tag: ${{ steps.devdocs.outputs.tag }}
         with:
           push: true
+          # Aliyun ACR rejects the OCI attestation manifest buildx adds by default
+          provenance: false
           context: ./devdocs
           file: ./devdocs/Dockerfile
           platforms: linux/amd64
           build-args: |
-            DEVDOCS_REF=${{ github.event.inputs.devdocs_ref }}
+            DEVDOCS_REF=${{ steps.devdocs.outputs.sha }}
           tags: |
             dup4/${{ env.image_name }}:${{ env.tag }}
             registry.cn-shanghai.aliyuncs.com/dup4/${{ env.image_name }}:${{ env.tag }}
