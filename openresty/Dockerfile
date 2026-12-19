@@ -52,6 +52,8 @@ RUN chmod +x /build/install.sh && bash /build/install.sh
 # ============================================
 FROM ubuntu:24.04
 
+ARG LUA_RESTY_OPENIDC_VERSION=1.9.5-1
+
 USER root
 WORKDIR /
 
@@ -77,8 +79,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libbrotli1 \
     curl \
     perl \
+    luarocks \
     && rm -rf /var/lib/apt/lists/* \
-    && /usr/local/openresty/bin/opm get ledgetech/lua-resty-http
+    && /usr/local/openresty/bin/opm get ledgetech/lua-resty-http \
+    && luarocks install lua-resty-openidc "${LUA_RESTY_OPENIDC_VERSION}"
 
 # Create necessary directories and user
 RUN chmod +x /docker_entry.sh \
