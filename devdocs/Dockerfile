@@ -17,7 +17,7 @@ RUN apk --update add nodejs build-base libstdc++ libarchive-tools git zlib-dev l
     bundle config set without 'test' && \
     bundle install && \
     sed -i "s|set :default_docs, %w(css dom html http javascript)|set :default_docs, %w(c cpp kotlin~1.9 openjdk~21 python~3.9)|" lib/app.rb && \
-    sed -i "s|set :docs_origin, '//documents.devdocs.io'|set :docs_origin, '//devdocs.io'|" lib/app.rb && \
+    sed -i "s|set :docs_origin, '//documents.devdocs.io'|set :docs_origin, '/docs'|" lib/app.rb && \
     sed -i "s/bsdtar', '-xf'/bsdtar', '--no-xattrs', '-xf'/" lib/docs/core/archive.rb && \
     thor docs:download c cpp kotlin~1.9 openjdk~21 python~3.9 && \
     test -f public/docs/c/index.json && \
