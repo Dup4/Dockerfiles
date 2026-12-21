@@ -69,6 +69,8 @@ jobs:
           tag: ${{ github.event.inputs.tag }}
         with:
           push: true
+          # Aliyun ACR rejects the OCI attestation manifest buildx adds by default
+          provenance: false
           context: ./xcpc-tools
           file: ./xcpc-tools/Dockerfile
           platforms: linux/amd64
