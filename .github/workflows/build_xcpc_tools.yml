@@ -27,6 +27,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Resolve source commit
+        id: source
+        env:
+          REPO: ${{ github.event.inputs.repo }}
+          REF: ${{ github.event.inputs.ref }}
+        run: |
+          set -euo pipefail
+          sha=$(git ls-remote "$REPO" "$REF" | awk '{print $1}' | tail -n 1)
+          if [ -z "$sha" ]; then
+            sha="$REF"
+          fi
+          short_sha="${sha:0:7}"
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
+          echo "Resolved ${REPO}@${REF} -> ${sha} (tag: ${short_sha})"
+
       - name: Set up QEMU
         id: qemu
         uses: docker/setup-qemu-action@v3
@@ -79,4 +95,6 @@ jobs:
             REF=${{ github.event.inputs.ref }}
           tags: |
             dup4/${{ env.image_name }}:${{ env.tag }}
+            dup4/${{ env.image_name }}:${{ steps.source.outputs.short_sha }}
             registry.cn-shanghai.aliyuncs.com/dup4/${{ env.image_name }}:${{ env.tag }}
+            registry.cn-shanghai.aliyuncs.com/dup4/${{ env.image_name }}:${{ steps.source.outputs.short_sha }}
