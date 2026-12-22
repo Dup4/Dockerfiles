@@ -11,10 +11,6 @@ on:
         description: "Git ref (branch, tag, or commit)"
         required: true
         default: "main"
-      tag:
-        description: "Image tag"
-        required: true
-        default: "latest"
 
 env:
   DOCKERFILE_PATH: xcpc-tools/Dockerfile
@@ -82,7 +78,6 @@ jobs:
         uses: docker/build-push-action@v6
         env:
           image_name: xcpc-tools
-          tag: ${{ github.event.inputs.tag }}
         with:
           push: true
           # Aliyun ACR rejects the OCI attestation manifest buildx adds by default
@@ -94,7 +89,5 @@ jobs:
             REPO=${{ github.event.inputs.repo }}
             REF=${{ github.event.inputs.ref }}
           tags: |
-            dup4/${{ env.image_name }}:${{ env.tag }}
             dup4/${{ env.image_name }}:${{ steps.source.outputs.short_sha }}
-            registry.cn-shanghai.aliyuncs.com/dup4/${{ env.image_name }}:${{ env.tag }}
             registry.cn-shanghai.aliyuncs.com/dup4/${{ env.image_name }}:${{ steps.source.outputs.short_sha }}
