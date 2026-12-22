@@ -11,6 +11,10 @@ on:
         description: "Git ref (branch, tag, or commit)"
         required: true
         default: "main"
+      tag:
+        description: "Optional additional image tag"
+        required: false
+        default: ""
 
 env:
   DOCKERFILE_PATH: xcpc-tools/Dockerfile
@@ -38,6 +42,24 @@ jobs:
           echo "sha=${sha}" >> "$GITHUB_OUTPUT"
           echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
           echo "Resolved ${REPO}@${REF} -> ${sha} (tag: ${short_sha})"
+
+      - name: Compute image tags
+        id: tags
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+          SHORT_SHA: ${{ steps.source.outputs.short_sha }}
+        run: |
+          set -euo pipefail
+          {
+            echo "tags<<EOF"
+            echo "dup4/xcpc-tools:${SHORT_SHA}"
+            echo "registry.cn-shanghai.aliyuncs.com/dup4/xcpc-tools:${SHORT_SHA}"
+            if [ -n "${TAG}" ] && [ "${TAG}" != "${SHORT_SHA}" ]; then
+              echo "dup4/xcpc-tools:${TAG}"
+              echo "registry.cn-shanghai.aliyuncs.com/dup4/xcpc-tools:${TAG}"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         id: qemu
@@ -88,6 +110,4 @@ jobs:
           build-args: |
             REPO=${{ github.event.inputs.repo }}
             REF=${{ github.event.inputs.ref }}
-          tags: |
-            dup4/${{ env.image_name }}:${{ steps.source.outputs.short_sha }}
-            registry.cn-shanghai.aliyuncs.com/dup4/${{ env.image_name }}:${{ steps.source.outputs.short_sha }}
+          tags: ${{ steps.tags.outputs.tags }}
