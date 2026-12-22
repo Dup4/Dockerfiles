@@ -12,9 +12,9 @@ on:
         required: true
         default: "main"
       tag:
-        description: "Image tag"
-        required: true
-        default: "latest"
+        description: "Optional additional image tag"
+        required: false
+        default: ""
 
 env:
   DOCKERFILE_PATH: xcpc-tools/Dockerfile
@@ -26,6 +26,40 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Resolve source commit
+        id: source
+        env:
+          REPO: ${{ github.event.inputs.repo }}
+          REF: ${{ github.event.inputs.ref }}
+        run: |
+          set -euo pipefail
+          sha=$(git ls-remote "$REPO" "$REF" | awk '{print $1}' | tail -n 1)
+          if [ -z "$sha" ]; then
+            sha="$REF"
+          fi
+          short_sha="${sha:0:7}"
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
+          echo "Resolved ${REPO}@${REF} -> ${sha} (tag: ${short_sha})"
+
+      - name: Compute image tags
+        id: tags
+        env:
+          TAG: ${{ github.event.inputs.tag }}
+          SHORT_SHA: ${{ steps.source.outputs.short_sha }}
+        run: |
+          set -euo pipefail
+          {
+            echo "tags<<EOF"
+            echo "dup4/xcpc-tools:${SHORT_SHA}"
+            echo "registry.cn-shanghai.aliyuncs.com/dup4/xcpc-tools:${SHORT_SHA}"
+            if [ -n "${TAG}" ] && [ "${TAG}" != "${SHORT_SHA}" ]; then
+              echo "dup4/xcpc-tools:${TAG}"
+              echo "registry.cn-shanghai.aliyuncs.com/dup4/xcpc-tools:${TAG}"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up QEMU
         id: qemu
@@ -66,7 +100,6 @@ jobs:
         uses: docker/build-push-action@v6
         env:
           image_name: xcpc-tools
-          tag: ${{ github.event.inputs.tag }}
         with:
           push: true
           # Aliyun ACR rejects the OCI attestation manifest buildx adds by default
@@ -77,6 +110,4 @@ jobs:
           build-args: |
             REPO=${{ github.event.inputs.repo }}
             REF=${{ github.event.inputs.ref }}
-          tags: |
-            dup4/${{ env.image_name }}:${{ env.tag }}
-            registry.cn-shanghai.aliyuncs.com/dup4/${{ env.image_name }}:${{ env.tag }}
+          tags: ${{ steps.tags.outputs.tags }}
