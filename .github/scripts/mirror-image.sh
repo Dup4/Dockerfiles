@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-base_url="${IMAGE_MIRROR_URL:-https://mirror.hk.b-in.top}"
+base_url="${IMAGE_MIRROR_URL:-https://image-mirror.dup4.com}"
+base_url="${base_url%/}"
 token="${IMAGE_MIRROR_API_TOKEN:-}"
+poll_interval="${IMAGE_MIRROR_POLL_INTERVAL:-5}"
+timeout="${IMAGE_MIRROR_TIMEOUT:-1800}"
 
 if [[ -z "${token}" ]]; then
     echo "IMAGE_MIRROR_API_TOKEN is not configured" >&2
@@ -16,12 +19,45 @@ fi
 for image in "$@"; do
     target="${image#docker.io/}"
     payload="$(jq -cn --arg source "${image}" --arg target "${target}" '{source: $source, target: $target}')"
-    echo "Syncing ${image} to Aliyun registry..."
-    curl --fail-with-body --silent --show-error \
-        --max-time 1800 \
+    echo "Requesting sync for ${image}..."
+    response="$(curl --fail-with-body --silent --show-error \
+        --max-time 60 \
         -X POST "${base_url}/sync" \
         -H "Authorization: Bearer ${token}" \
         -H "Content-Type: application/json" \
-        -d "${payload}"
-    echo
+        -d "${payload}")"
+    echo "${response}"
+    job_id="$(jq -er '.job_id' <<< "${response}")"
+    deadline=$(( $(date +%s) + timeout ))
+    while true; do
+        if (( $(date +%s) > deadline )); then
+            echo "Timed out waiting for mirror job ${job_id}" >&2
+            exit 1
+        fi
+        sleep "${poll_interval}"
+        response="$(curl --fail-with-body --silent --show-error \
+            --max-time 60 \
+            "${base_url}/jobs/${job_id}" \
+            -H "Authorization: Bearer ${token}")"
+        status="$(jq -r '.status // "unknown"' <<< "${response}")"
+        case "${status}" in
+            succeeded)
+                echo "${response}"
+                break
+                ;;
+            failed)
+                echo "${response}" >&2
+                echo "Mirror job ${job_id} failed" >&2
+                exit 1
+                ;;
+            queued|running)
+                echo "Mirror job ${job_id} is ${status}..."
+                ;;
+            *)
+                echo "${response}" >&2
+                echo "Unexpected mirror job status for ${job_id}: ${status}" >&2
+                exit 1
+                ;;
+        esac
+    done
 done

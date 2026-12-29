@@ -1,7 +1,7 @@
 # Dockerfiles
 
 Build workflows push images to Docker Hub as `dup4/<image>:<tag>` and then
-trigger the image mirror API on hk (`https://mirror.hk.b-in.top/sync`) to
+trigger the image mirror API on hk (`https://image-mirror.dup4.com/sync`) to
 mirror the same tag to Aliyun Container Registry. The workflows require the
 `IMAGE_MIRROR_API_TOKEN` repository secret.
 
