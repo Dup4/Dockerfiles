@@ -49,13 +49,6 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Login to ALiYun Shanghai Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: registry.cn-shanghai.aliyuncs.com
-          username: ${{ secrets.ALIYUN_REGISTRY_USERNAME }}
-          password: ${{ secrets.ALIYUN_REGISTRY_TOKEN }}
-
       - name: Resolve DevDocs commit and image tag
         id: devdocs
         env:
@@ -81,13 +74,11 @@ jobs:
           tag: ${{ steps.devdocs.outputs.tag }}
         with:
           push: true
-          # Aliyun ACR rejects the OCI attestation manifest buildx adds by default
+          # Keep a single manifest for compatibility with registry mirrors
           provenance: false
           context: ./devdocs
           file: ./devdocs/Dockerfile
           platforms: linux/amd64
           build-args: |
             DEVDOCS_REF=${{ steps.devdocs.outputs.sha }}
-          tags: |
-            dup4/${{ env.image_name }}:${{ env.tag }}
-            registry.cn-shanghai.aliyuncs.com/dup4/${{ env.image_name }}:${{ env.tag }}
+          tags: dup4/${{ env.image_name }}:${{ env.tag }}

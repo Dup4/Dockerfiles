@@ -53,10 +53,8 @@ jobs:
           {
             echo "tags<<EOF"
             echo "dup4/xcpc-tools:${SHORT_SHA}"
-            echo "registry.cn-shanghai.aliyuncs.com/dup4/xcpc-tools:${SHORT_SHA}"
             if [ -n "${TAG}" ] && [ "${TAG}" != "${SHORT_SHA}" ]; then
               echo "dup4/xcpc-tools:${TAG}"
-              echo "registry.cn-shanghai.aliyuncs.com/dup4/xcpc-tools:${TAG}"
             fi
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
@@ -89,20 +87,13 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Login to ALiYun Shanghai Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: registry.cn-shanghai.aliyuncs.com
-          username: ${{ secrets.ALIYUN_REGISTRY_USERNAME }}
-          password: ${{ secrets.ALIYUN_REGISTRY_TOKEN }}
-
       - name: Build and push
         uses: docker/build-push-action@v6
         env:
           image_name: xcpc-tools
         with:
           push: true
-          # Aliyun ACR rejects the OCI attestation manifest buildx adds by default
+          # Keep a single manifest for compatibility with registry mirrors
           provenance: false
           context: ./xcpc-tools
           file: ./xcpc-tools/Dockerfile
