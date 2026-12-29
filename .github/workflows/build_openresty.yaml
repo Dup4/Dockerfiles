@@ -44,3 +44,9 @@ jobs:
           file: ./openresty/Dockerfile
           platforms: linux/amd64
           tags: dup4/${{ env.img_name }}:${{ env.img_tag }}
+
+      - name: Mirror to Aliyun registry
+        env:
+          IMAGE_MIRROR_API_TOKEN: ${{ secrets.IMAGE_MIRROR_API_TOKEN }}
+        run: |
+          .github/scripts/mirror-image.sh "dup4/${{ env.img_name }}:${{ env.img_tag }}"

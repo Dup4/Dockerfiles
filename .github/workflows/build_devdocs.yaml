@@ -82,3 +82,9 @@ jobs:
           build-args: |
             DEVDOCS_REF=${{ steps.devdocs.outputs.sha }}
           tags: dup4/${{ env.image_name }}:${{ env.tag }}
+
+      - name: Mirror to Aliyun registry
+        env:
+          IMAGE_MIRROR_API_TOKEN: ${{ secrets.IMAGE_MIRROR_API_TOKEN }}
+        run: |
+          .github/scripts/mirror-image.sh "dup4/${{ env.image_name }}:${{ env.tag }}"

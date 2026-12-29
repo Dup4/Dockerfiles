@@ -70,3 +70,9 @@ jobs:
             REF=${{ github.event.inputs.ref }}
             BUILD_VERSION=${{ github.event.inputs.tag }}
           tags: dup4/${{ env.image_name }}:${{ env.tag }}
+
+      - name: Mirror to Aliyun registry
+        env:
+          IMAGE_MIRROR_API_TOKEN: ${{ secrets.IMAGE_MIRROR_API_TOKEN }}
+        run: |
+          .github/scripts/mirror-image.sh "dup4/${{ env.image_name }}:${{ env.tag }}"

@@ -66,3 +66,9 @@ jobs:
           build-args: |
             VERSION=${{ github.event.inputs.version }}
           tags: dup4/${{ matrix.image_name }}:${{ github.event.inputs.tag }}
+
+      - name: Mirror to Aliyun registry
+        env:
+          IMAGE_MIRROR_API_TOKEN: ${{ secrets.IMAGE_MIRROR_API_TOKEN }}
+        run: |
+          .github/scripts/mirror-image.sh "dup4/${{ matrix.image_name }}:${{ github.event.inputs.tag }}"

@@ -102,3 +102,14 @@ jobs:
             REPO=${{ github.event.inputs.repo }}
             REF=${{ github.event.inputs.ref }}
           tags: ${{ steps.tags.outputs.tags }}
+
+      - name: Mirror to Aliyun registry
+        env:
+          IMAGE_MIRROR_API_TOKEN: ${{ secrets.IMAGE_MIRROR_API_TOKEN }}
+          IMAGE_TAGS: ${{ steps.tags.outputs.tags }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r image; do
+            [[ -n "${image}" ]] || continue
+            .github/scripts/mirror-image.sh "${image}"
+          done <<< "${IMAGE_TAGS}"
