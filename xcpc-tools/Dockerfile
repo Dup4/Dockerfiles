@@ -21,8 +21,11 @@ FROM ubuntu:24.04
 
 WORKDIR /app
 
-# Copy the standalone binary from build stage
+# Copy the standalone binaries from build stage
 COPY --from=builder /app/dist/pkg/* /app/
 
+COPY docker-entrypoint.sh /usr/local/bin/xcpc-tools-entrypoint
+RUN chmod +x /usr/local/bin/xcpc-tools-entrypoint
+
 EXPOSE 5283
-CMD ["/app/xcpc-tools-linux"]
+ENTRYPOINT ["/usr/local/bin/xcpc-tools-entrypoint"]
