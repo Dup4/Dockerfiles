@@ -1,0 +1,8 @@
+# Allowed target patterns for the Dockerfiles IMAGE_MIRROR_API_TOKEN.
+# Keep in sync with image_mirror_target_allowlist in Dup4/homelab.
+dup4/devdocs:*
+dup4/frpc:*
+dup4/frps:*
+dup4/icpc-live:*
+dup4/openresty:*
+dup4/xcpc-tools:*
