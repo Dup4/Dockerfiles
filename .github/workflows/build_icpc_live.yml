@@ -74,5 +74,6 @@ jobs:
       - name: Mirror to Aliyun registry
         env:
           IMAGE_MIRROR_API_TOKEN: ${{ secrets.IMAGE_MIRROR_API_TOKEN }}
+          IMAGE_MIRROR_URL: ${{ secrets.IMAGE_MIRROR_URL }}
         run: |
           .github/scripts/mirror-image.sh "dup4/${{ env.image_name }}:${{ env.tag }}"

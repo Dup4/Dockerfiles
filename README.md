@@ -1,9 +1,12 @@
 # Dockerfiles
 
 Build workflows push images to Docker Hub as `dup4/<image>:<tag>` and then
-trigger the image mirror API on hk (`https://image-mirror.dup4.com/sync`) to
-mirror the same tag to Aliyun Container Registry. The workflows require the
-`IMAGE_MIRROR_API_TOKEN` repository secret.
+trigger the image mirror API on hk (`https://image-mirror.hk.b-in.top/sync`,
+the direct-origin endpoint used by CI to avoid the Cloudflare challenge on
+`image-mirror.dup4.com`) to mirror the same tag to Aliyun Container Registry.
+The workflows require two repository secrets: `IMAGE_MIRROR_API_TOKEN` and
+`IMAGE_MIRROR_URL` (set to `https://image-mirror.hk.b-in.top`). The mirror
+script falls back to that direct-origin URL when `IMAGE_MIRROR_URL` is unset.
 
 The mirror token is restricted on the service side to the target patterns in
 [`.github/image-mirror-targets.txt`](.github/image-mirror-targets.txt):

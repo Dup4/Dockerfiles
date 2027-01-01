@@ -106,6 +106,7 @@ jobs:
       - name: Mirror to Aliyun registry
         env:
           IMAGE_MIRROR_API_TOKEN: ${{ secrets.IMAGE_MIRROR_API_TOKEN }}
+          IMAGE_MIRROR_URL: ${{ secrets.IMAGE_MIRROR_URL }}
           IMAGE_TAGS: ${{ steps.tags.outputs.tags }}
         run: |
           set -euo pipefail

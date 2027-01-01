@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-base_url="${IMAGE_MIRROR_URL:-https://image-mirror.dup4.com}"
+base_url="${IMAGE_MIRROR_URL:-https://image-mirror.hk.b-in.top}"
 base_url="${base_url%/}"
 token="${IMAGE_MIRROR_API_TOKEN:-}"
 poll_interval="${IMAGE_MIRROR_POLL_INTERVAL:-5}"
@@ -47,12 +47,16 @@ for image in "$@"; do
     fi
     payload="$(jq -cn --arg source "${image}" --arg target "${target}" '{source: $source, target: $target}')"
     echo "Requesting sync for ${image}..."
-    response="$(curl --fail-with-body --silent --show-error \
+    if ! response="$(curl --fail-with-body --silent --show-error \
         --max-time 60 \
         -X POST "${base_url}/sync" \
         -H "Authorization: Bearer ${token}" \
         -H "Content-Type: application/json" \
-        -d "${payload}")"
+        -d "${payload}")"; then
+        echo "Mirror API request failed:" >&2
+        printf '%s\n' "${response}" >&2
+        exit 1
+    fi
     echo "${response}"
     job_id="$(jq -er '.job_id' <<< "${response}")"
     deadline=$(( $(date +%s) + timeout ))
@@ -62,10 +66,14 @@ for image in "$@"; do
             exit 1
         fi
         sleep "${poll_interval}"
-        response="$(curl --fail-with-body --silent --show-error \
+        if ! response="$(curl --fail-with-body --silent --show-error \
             --max-time 60 \
             "${base_url}/jobs/${job_id}" \
-            -H "Authorization: Bearer ${token}")"
+            -H "Authorization: Bearer ${token}")"; then
+            echo "Mirror API request failed:" >&2
+            printf '%s\n' "${response}" >&2
+            exit 1
+        fi
         status="$(jq -r '.status // "unknown"' <<< "${response}")"
         case "${status}" in
             succeeded)
